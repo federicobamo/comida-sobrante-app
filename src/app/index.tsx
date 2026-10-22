@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colores } from '../theme/colores';
+import { fuentes } from '../theme/fuentes';
 
 export default function Index() {
   return (
       <View style={styles.pantalla}>
-        <Text style={styles.titulo}>Soda Marie®</Text>
-        <Text style={styles.ahorro}>Ahorrás ₡6 100</Text>
+        <Text style={styles.titulo}>[NOMBRE] </Text>
       </View>
   );
 }
@@ -18,14 +18,20 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   titulo: {
+    fontFamily: fuentes.titulo,
     fontSize: 48,
-    fontWeight: '800',
     letterSpacing: -2.9, // −6 % de 48
     color: colores.negro,
   },
   ahorro: {
+    fontFamily: fuentes.textoSemi,
     fontSize: 16,
-    fontWeight: '600',
     color: colores.verdeAhorro,
+  },
+  frase: {
+    fontFamily: fuentes.textoSemi,
+    fontSize: 16,
+    color: colores.negro,
+    marginTop: 8,
   },
 });
