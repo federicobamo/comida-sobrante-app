@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Boton } from '../components/Boton';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
 
@@ -35,20 +35,14 @@ export default function Bienvenida() {
 
             {/* 4. Botones */}
             <View style={styles.botones}>
-                <Pressable style={[styles.boton, styles.botonApple]}>
-                    <Ionicons name="logo-apple" size={20} color={colores.blanco} />
-                    <Text style={[styles.textoBoton, styles.textoBlanco]}>Continuar con Apple</Text>
-                </Pressable>
-
-                <Pressable style={[styles.boton, styles.botonGoogle]}>
-                    <Ionicons name="logo-google" size={18} color={colores.negro} />
-                    <Text style={styles.textoBoton}>Continuar con Google</Text>
-                </Pressable>
-
-                <Pressable style={[styles.boton, styles.botonCorreo]}>
-                    <Text style={[styles.textoBoton, styles.textoBlanco]}>Continuar con correo</Text>
-                    <Ionicons name="arrow-forward" size={20} color={colores.blanco} />
-                </Pressable>
+                <Boton texto="Continuar con Apple" variante="negro" icono="logo-apple" />
+                <Boton texto="Continuar con Google" variante="gris" icono="logo-google" />
+                <Boton
+                    texto="Continuar con correo"
+                    variante="rojo"
+                    iconoDerecha="arrow-forward"
+                    onPress={() => console.log('correo')}
+                />
 
                 <Pressable>
                     <Text style={styles.enlace}>Ya tengo cuenta</Text>
@@ -115,7 +109,7 @@ const styles = StyleSheet.create({
     },
     subtitulo: {
         fontFamily: fuentes.texto,
-        fontSize: 10,
+        fontSize: 15,
         lineHeight: 22,
         color: colores.grisTexto,
         marginTop: 12,
@@ -138,38 +132,11 @@ const styles = StyleSheet.create({
         backgroundColor: colores.rojoMarca,
     },
 
-    // 4. Botones
+    // 4. Botones (el estilo de cada botón ahora vive en Boton.tsx)
     botones: {
         paddingHorizontal: 16,
         paddingBottom: 16,
         gap: 10,
-    },
-    boton: {
-        height: 56,
-        borderRadius: 999,
-        flexDirection: 'row',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: 8,
-    },
-    botonApple: {
-        backgroundColor: colores.negro,
-    },
-    botonGoogle: {
-        backgroundColor: colores.grisClaro,
-    },
-    botonCorreo: {
-        backgroundColor: colores.rojoMarca,
-        justifyContent: 'space-between',
-        paddingHorizontal: 24,
-    },
-    textoBoton: {
-        fontFamily: fuentes.textoSemi,
-        fontSize: 16,
-        color: colores.negro,
-    },
-    textoBlanco: {
-        color: colores.blanco,
     },
     enlace: {
         fontFamily: fuentes.textoSemi,
