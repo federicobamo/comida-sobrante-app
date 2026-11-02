@@ -11,6 +11,7 @@ type BotonProps = {
     icono?: NombreIcono;
     iconoDerecha?: NombreIcono;
     onPress?: () => void;
+    deshabilitado?: boolean;
 };
 
 const fondos = {
@@ -26,16 +27,18 @@ const colorTexto = {
 };
 
 export function Boton({
-                          texto, variante, icono, iconoDerecha, onPress,
+                          texto, variante, icono, iconoDerecha, onPress, deshabilitado = false,
                       }: BotonProps) {
     const color = colorTexto[variante];
     return (
         <Pressable
             onPress={onPress}
+            disabled={deshabilitado}
             style={[
                 styles.boton,
                 { backgroundColor: fondos[variante] },
                 iconoDerecha && styles.conIconoDerecha,
+                deshabilitado && styles.deshabilitado,
             ]}
         >
             {icono && <Ionicons name={icono} size={20} color={color} />}
@@ -61,5 +64,8 @@ const styles = StyleSheet.create({
     texto: {
         fontFamily: fuentes.textoSemi,
         fontSize: 16,
+    },
+    deshabilitado: {
+        opacity: 0.4,
     },
 });

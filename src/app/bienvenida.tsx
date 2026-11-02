@@ -1,21 +1,28 @@
-import { useState } from 'react';
+import { router } from 'expo-router';
+import { useRef, useState } from 'react';
 import {
     FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
-import { diapositivas } from '../data/diapositivas';
+import { diapositivas, type Diapositiva } from '../data/diapositivas';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
-import { router } from 'expo-router';
 
 export default function Bienvenida() {
     const [actual, setActual] = useState(0);
     const { width } = useWindowDimensions();
+    const listaRef = useRef<FlatList<Diapositiva>>(null);
+    const ultima = diapositivas.length - 1;
+
+    function saltar() {
+        listaRef.current?.scrollToIndex({ index: ultima });
+    }
 
     return (
         <SafeAreaView style={styles.pantalla}>
             <FlatList
+                ref={listaRef}
                 style={styles.lista}
                 data={diapositivas}
                 keyExtractor={(item) => item.id}
@@ -23,17 +30,24 @@ export default function Bienvenida() {
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
                 scrollEventThrottle={16}
+                getItemLayout={(_, index) => ({
+                    length: width,
+                    offset: width * index,
+                    index,
+                })}
                 onScroll={(e) => {
                     const pagina = Math.round(e.nativeEvent.contentOffset.x / width);
                     setActual(pagina);
                 }}
-                renderItem={({ item }) => (
+                renderItem={({ item, index }) => (
                     <View style={{ width }}>
                         {/* 1. Cuadro rojo: aquí irá la animación */}
                         <View style={styles.cuadroRojo}>
-                            <Pressable style={styles.botonSaltar}>
-                                <Text style={styles.textoSaltar}>Saltar</Text>
-                            </Pressable>
+                            {index !== ultima && (
+                                <Pressable style={styles.botonSaltar} onPress={saltar}>
+                                    <Text style={styles.textoSaltar}>Saltar</Text>
+                                </Pressable>
+                            )}
                             <Text style={styles.marca}>[ANIMACIÓN LOGO]</Text>
                         </View>
 
@@ -67,9 +81,9 @@ export default function Bienvenida() {
                     texto="Continuar con correo"
                     variante="rojo"
                     iconoDerecha="arrow-forward"
-                    onPress={() => console.log('correo')}
+                    onPress={() => router.push('/registro')}
                 />
-                < Pressable onPress={() => router.push('/iniciar-sesion')}>
+                <Pressable onPress={() => router.push('/iniciar-sesion')}>
                     <Text style={styles.enlace}>Ya tengo cuenta</Text>
                 </Pressable>
             </View>
@@ -88,9 +102,8 @@ const styles = StyleSheet.create({
 
     // 1. Cuadro rojo
     cuadroRojo: {
-
         height: 240,
-        marginTop: 24,          // ← nuevo: separa el cuadro del borde de arriba
+        marginTop: 24,
         marginHorizontal: 12,
         borderRadius: 28,
         backgroundColor: colores.rojoMarca,

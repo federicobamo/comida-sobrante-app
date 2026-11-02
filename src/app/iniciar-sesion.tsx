@@ -22,7 +22,7 @@ export default function IniciarSesion() {
             setError('La contraseña tiene al menos 8 caracteres.');
             return;
         }
-        // Prueba temporal: después lo revisa la API
+        // Prueba temporal: después lo revisa tu API
         if (correo === 'marie@correo.com' && contrasena === '12345678') {
             setError('');
             console.log('Sesión iniciada:', correo);
@@ -46,7 +46,6 @@ export default function IniciarSesion() {
             </View>
 
             <View style={styles.formulario}>
-                {/* Correo */}
                 <Text style={styles.etiqueta}>Correo</Text>
                 <TextInput
                     style={styles.campo}
@@ -59,7 +58,6 @@ export default function IniciarSesion() {
                     autoCorrect={false}
                 />
 
-                {/* Contraseña */}
                 <Text style={styles.etiqueta}>Contraseña</Text>
                 <View style={styles.campoConIcono}>
                     <TextInput
@@ -80,21 +78,19 @@ export default function IniciarSesion() {
                     </Pressable>
                 </View>
 
-                {/* Error: solo aparece si hay algo que decir */}
                 {error !== '' && <Text style={styles.error}>{error}</Text>}
 
-                <Pressable style={styles.olvido}>
+                <Pressable style={styles.olvido} onPress={() => router.push('/recuperar')}>
                     <Text style={styles.enlace}>¿Olvidaste tu contraseña?</Text>
                 </Pressable>
             </View>
 
-            {/* Botones */}
             <View style={styles.botones}>
                 <Boton texto="Iniciar sesión" variante="rojo" onPress={iniciarSesion} />
                 <Text style={styles.separador}>o</Text>
                 <Boton texto="Continuar con Apple" variante="negro" icono="logo-apple" />
                 <Boton texto="Continuar con Google" variante="gris" icono="logo-google" />
-                <Pressable>
+                <Pressable onPress={() => router.push('/registro')}>
                     <Text style={styles.enlaceCentro}>¿No tenés cuenta? Registrate</Text>
                 </Pressable>
             </View>
@@ -135,7 +131,7 @@ const styles = StyleSheet.create({
     titulo: {
         fontFamily: fuentes.titulo,
         fontSize: 34,
-        letterSpacing: -2, // −6 % de 34
+        letterSpacing: -2, // −6 %
         color: colores.negro,
     },
     subtitulo: {
