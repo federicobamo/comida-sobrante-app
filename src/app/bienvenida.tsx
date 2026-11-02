@@ -7,6 +7,7 @@ import { Boton } from '../components/Boton';
 import { diapositivas } from '../data/diapositivas';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
+import { router } from 'expo-router';
 
 export default function Bienvenida() {
     const [actual, setActual] = useState(0);
@@ -68,7 +69,7 @@ export default function Bienvenida() {
                     iconoDerecha="arrow-forward"
                     onPress={() => console.log('correo')}
                 />
-                <Pressable>
+                < Pressable onPress={() => router.push('/iniciar-sesion')}>
                     <Text style={styles.enlace}>Ya tengo cuenta</Text>
                 </Pressable>
             </View>
