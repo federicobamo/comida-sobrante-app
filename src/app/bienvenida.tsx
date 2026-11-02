@@ -1,36 +1,61 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import {
+    FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
+import { diapositivas } from '../data/diapositivas';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
 
 export default function Bienvenida() {
+    const [actual, setActual] = useState(0);
+    const { width } = useWindowDimensions();
+
     return (
         <SafeAreaView style={styles.pantalla}>
-            {/* 1. Cuadro rojo: aquí irá la animación */}
-            <View style={styles.cuadroRojo}>
-                <Pressable style={styles.botonSaltar}>
-                    <Text style={styles.textoSaltar}>Saltar</Text>
-                </Pressable>
-                <Text style={styles.marca}>[NOMBRE APP]</Text>
-            </View>
+            <FlatList
+                style={styles.lista}
+                data={diapositivas}
+                keyExtractor={(item) => item.id}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                scrollEventThrottle={16}
+                onScroll={(e) => {
+                    const pagina = Math.round(e.nativeEvent.contentOffset.x / width);
+                    setActual(pagina);
+                }}
+                renderItem={({ item }) => (
+                    <View style={{ width }}>
+                        {/* 1. Cuadro rojo: aquí irá la animación */}
+                        <View style={styles.cuadroRojo}>
+                            <Pressable style={styles.botonSaltar}>
+                                <Text style={styles.textoSaltar}>Saltar</Text>
+                            </Pressable>
+                            <Text style={styles.marca}>[ANIMACIÓN LOGO]</Text>
+                        </View>
 
-            {/* 2. Textos */}
-            <View style={styles.contenido}>
-                <Text style={styles.titulo}>
-                    Comida buena,{'\n'}a mitad{'\n'}de precio
-                    <Text style={styles.registrado}>®</Text>
-                </Text>
-                <Text style={styles.subtitulo}>
-                    Sodas, panaderías y restaurantes venden lo que les sobra del día en bolsas sorpresa.
-                </Text>
+                        {/* 2. Textos */}
+                        <View style={styles.contenido}>
+                            <Text style={styles.titulo}>
+                                {item.titulo}
+                                <Text style={styles.registrado}>®</Text>
+                            </Text>
+                            <Text style={styles.subtitulo}>{item.subtitulo}</Text>
+                        </View>
+                    </View>
+                )}
+            />
 
-                {/* 3. Puntos: el primero es el activo */}
-                <View style={styles.puntos}>
-                    <View style={[styles.punto, styles.puntoActivo]} />
-                    <View style={styles.punto} />
-                    <View style={styles.punto} />
-                </View>
+            {/* 3. Puntos: el activo sigue a la diapositiva actual */}
+            <View style={styles.puntos}>
+                {diapositivas.map((diapositiva, i) => (
+                    <View
+                        key={diapositiva.id}
+                        style={[styles.punto, i === actual && styles.puntoActivo]}
+                    />
+                ))}
             </View>
 
             {/* 4. Botones */}
@@ -43,7 +68,6 @@ export default function Bienvenida() {
                     iconoDerecha="arrow-forward"
                     onPress={() => console.log('correo')}
                 />
-
                 <Pressable>
                     <Text style={styles.enlace}>Ya tengo cuenta</Text>
                 </Pressable>
@@ -57,10 +81,15 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: colores.blanco,
     },
+    lista: {
+        flex: 1, // la lista ocupa el espacio sobrante y empuja los botones abajo
+    },
 
     // 1. Cuadro rojo
     cuadroRojo: {
-        height: 330,
+
+        height: 240,
+        marginTop: 24,          // ← nuevo: separa el cuadro del borde de arriba
         marginHorizontal: 12,
         borderRadius: 28,
         backgroundColor: colores.rojoMarca,
@@ -92,15 +121,14 @@ const styles = StyleSheet.create({
 
     // 2. Textos
     contenido: {
-        flex: 1, // ocupa el espacio sobrante y empuja los botones abajo
         paddingHorizontal: 20,
-        paddingTop: 24,
+        paddingTop: 20,
     },
     titulo: {
         fontFamily: fuentes.titulo,
-        fontSize: 46,
+        fontSize: 42,
         lineHeight: 44,
-        letterSpacing: -2.8, // −6 % de 46
+        letterSpacing: -2.5, // −6 % de 42
         color: colores.negro,
     },
     registrado: {
@@ -119,7 +147,8 @@ const styles = StyleSheet.create({
     puntos: {
         flexDirection: 'row',
         gap: 6,
-        marginTop: 20,
+        paddingHorizontal: 20,
+        paddingVertical: 16,
     },
     punto: {
         width: 6,
@@ -132,7 +161,7 @@ const styles = StyleSheet.create({
         backgroundColor: colores.rojoMarca,
     },
 
-    // 4. Botones (el estilo de cada botón ahora vive en Boton.tsx)
+    // 4. Botones (el estilo de cada botón vive en Boton.tsx)
     botones: {
         paddingHorizontal: 16,
         paddingBottom: 16,
