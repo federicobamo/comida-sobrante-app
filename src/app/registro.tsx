@@ -31,8 +31,7 @@ export default function Registro() {
             return;
         }
         setError('');
-        console.log('Cuenta creada:', correo);
-        // Día 7: router.replace('/ubicacion');
+        router.replace('/ubicacion');
     }
 
     return (
