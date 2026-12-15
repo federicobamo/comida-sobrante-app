@@ -1,11 +1,18 @@
+import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
 
 export default function Index() {
+  useEffect(() => {
+    const reloj = setTimeout(() => router.replace('/bienvenida'), 1500);
+    return () => clearTimeout(reloj);
+  }, []);
+
   return (
       <View style={styles.pantalla}>
-        <Text style={styles.titulo}>[NOMBRE] </Text>
+        <Text style={styles.marca}>[NOMBRE]</Text>
       </View>
   );
 }
@@ -15,23 +22,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colores.blanco,
     justifyContent: 'center',
-    padding: 24,
+    alignItems: 'center',
   },
-  titulo: {
+  marca: {
     fontFamily: fuentes.titulo,
     fontSize: 48,
-    letterSpacing: -2.9, // −6 % de 48
+    letterSpacing: -2.9, // −6 %
     color: colores.negro,
-  },
-  ahorro: {
-    fontFamily: fuentes.textoSemi,
-    fontSize: 16,
-    color: colores.verdeAhorro,
-  },
-  frase: {
-    fontFamily: fuentes.textoSemi,
-    fontSize: 16,
-    color: colores.negro,
-    marginTop: 8,
   },
 });

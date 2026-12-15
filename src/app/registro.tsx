@@ -4,21 +4,18 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
+import { CampoContrasena } from '../components/CampoContrasena';
 import { Requisito } from '../components/Requisito';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
+import { revisarContrasena } from '../utils/contrasena';
 
 export default function Registro() {
     const [correo, setCorreo] = useState('');
     const [contrasena, setContrasena] = useState('');
-    const [verContrasena, setVerContrasena] = useState(false);
     const [error, setError] = useState('');
 
-    const requisitos = [
-        { texto: 'Mínimo 8 caracteres', cumple: contrasena.length >= 8 },
-        { texto: 'Al menos un número', cumple: /[0-9]/.test(contrasena) },
-        { texto: 'Una letra mayúscula', cumple: /[A-Z]/.test(contrasena) },
-    ];
+    const requisitos = revisarContrasena(contrasena);
 
     const correoValido = correo.includes('@') && correo.includes('.');
     const contrasenaValida = requisitos.every((r) => r.cumple);
@@ -56,25 +53,12 @@ export default function Registro() {
                     autoCorrect={false}
                 />
 
-                <Text style={styles.etiqueta}>Contraseña</Text>
-                <View style={styles.campoConIcono}>
-                    <TextInput
-                        style={styles.campoInterno}
-                        value={contrasena}
-                        onChangeText={setContrasena}
-                        placeholder="Creá una contraseña"
-                        placeholderTextColor={colores.grisTexto}
-                        secureTextEntry={!verContrasena}
-                        autoCapitalize="none"
-                    />
-                    <Pressable onPress={() => setVerContrasena(!verContrasena)}>
-                        <Ionicons
-                            name={verContrasena ? 'eye-off-outline' : 'eye-outline'}
-                            size={22}
-                            color={colores.grisTexto}
-                        />
-                    </Pressable>
-                </View>
+                <CampoContrasena
+                    etiqueta="Contraseña"
+                    valor={contrasena}
+                    onCambio={setContrasena}
+                    placeholder="Creá una contraseña"
+                />
 
                 <View style={styles.requisitos}>
                     {requisitos.map((requisito) => (
@@ -136,21 +120,6 @@ const styles = StyleSheet.create({
         borderRadius: 14,
         backgroundColor: colores.grisClaro,
         paddingHorizontal: 16,
-        fontFamily: fuentes.texto,
-        fontSize: 16,
-        color: colores.negro,
-    },
-    campoConIcono: {
-        height: 52,
-        borderRadius: 14,
-        backgroundColor: colores.grisClaro,
-        paddingHorizontal: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-    },
-    campoInterno: {
-        flex: 1,
         fontFamily: fuentes.texto,
         fontSize: 16,
         color: colores.negro,
