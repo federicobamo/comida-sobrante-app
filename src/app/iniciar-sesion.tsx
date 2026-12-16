@@ -3,17 +3,20 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { iniciarSesion } from '../api/auth';
+import { guardarToken } from '../api/sesion';
 import { Boton } from '../components/Boton';
+import { CampoContrasena } from '../components/CampoContrasena';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
 
 export default function IniciarSesion() {
     const [correo, setCorreo] = useState('');
     const [contrasena, setContrasena] = useState('');
-    const [verContrasena, setVerContrasena] = useState(false);
     const [error, setError] = useState('');
+    const [enviando, setEnviando] = useState(false);
 
-    function iniciarSesion() {
+    async function entrar() {
         if (!correo.includes('@')) {
             setError('Escribí un correo válido.');
             return;
@@ -22,12 +25,17 @@ export default function IniciarSesion() {
             setError('La contraseña tiene al menos 8 caracteres.');
             return;
         }
-        // Prueba temporal: después lo revisa tu API
-        if (correo === 'marie@correo.com' && contrasena === '12345678') {
-            setError('');
-            console.log('Sesión iniciada:', correo);
-        } else {
-            setError('Correo o contraseña incorrectos.');
+
+        setEnviando(true);
+        setError('');
+        try {
+            const respuesta = await iniciarSesion(correo.trim(), contrasena);
+            await guardarToken(respuesta.token);
+            router.replace('/inicio');
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Algo salió mal. Intentá de nuevo.');
+        } finally {
+            setEnviando(false);
         }
     }
 
@@ -50,7 +58,7 @@ export default function IniciarSesion() {
                 <TextInput
                     style={styles.campo}
                     value={correo}
-                    onChangeText={setCorreo}
+                    onChangeText={(texto) => { setCorreo(texto); setError(''); }}
                     placeholder="marie@correo.com"
                     placeholderTextColor={colores.grisTexto}
                     keyboardType="email-address"
@@ -58,25 +66,12 @@ export default function IniciarSesion() {
                     autoCorrect={false}
                 />
 
-                <Text style={styles.etiqueta}>Contraseña</Text>
-                <View style={styles.campoConIcono}>
-                    <TextInput
-                        style={styles.campoInterno}
-                        value={contrasena}
-                        onChangeText={setContrasena}
-                        placeholder="Mínimo 8 caracteres"
-                        placeholderTextColor={colores.grisTexto}
-                        secureTextEntry={!verContrasena}
-                        autoCapitalize="none"
-                    />
-                    <Pressable onPress={() => setVerContrasena(!verContrasena)}>
-                        <Ionicons
-                            name={verContrasena ? 'eye-off-outline' : 'eye-outline'}
-                            size={22}
-                            color={colores.grisTexto}
-                        />
-                    </Pressable>
-                </View>
+                <CampoContrasena
+                    etiqueta="Contraseña"
+                    valor={contrasena}
+                    onCambio={(texto) => { setContrasena(texto); setError(''); }}
+                    placeholder="Mínimo 8 caracteres"
+                />
 
                 {error !== '' && <Text style={styles.error}>{error}</Text>}
 
@@ -86,7 +81,7 @@ export default function IniciarSesion() {
             </View>
 
             <View style={styles.botones}>
-                <Boton texto="Iniciar sesión" variante="rojo" onPress={iniciarSesion} />
+                <Boton texto="Iniciar sesión" variante="rojo" onPress={entrar} cargando={enviando} />
                 <Text style={styles.separador}>o</Text>
                 <Boton texto="Continuar con Apple" variante="negro" icono="logo-apple" />
                 <Boton texto="Continuar con Google" variante="gris" icono="logo-google" />
@@ -155,21 +150,6 @@ const styles = StyleSheet.create({
         borderRadius: 14,
         backgroundColor: colores.grisClaro,
         paddingHorizontal: 16,
-        fontFamily: fuentes.texto,
-        fontSize: 16,
-        color: colores.negro,
-    },
-    campoConIcono: {
-        height: 52,
-        borderRadius: 14,
-        backgroundColor: colores.grisClaro,
-        paddingHorizontal: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-    },
-    campoInterno: {
-        flex: 1,
         fontFamily: fuentes.texto,
         fontSize: 16,
         color: colores.negro,

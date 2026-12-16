@@ -3,6 +3,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { registrarse } from '../api/auth';
+import { guardarToken } from '../api/sesion';
 import { Boton } from '../components/Boton';
 import { CampoContrasena } from '../components/CampoContrasena';
 import { Requisito } from '../components/Requisito';
@@ -14,6 +16,7 @@ export default function Registro() {
     const [correo, setCorreo] = useState('');
     const [contrasena, setContrasena] = useState('');
     const [error, setError] = useState('');
+    const [enviando, setEnviando] = useState(false);
 
     const requisitos = revisarContrasena(contrasena);
 
@@ -21,31 +24,36 @@ export default function Registro() {
     const contrasenaValida = requisitos.every((r) => r.cumple);
     const listo = correoValido && contrasenaValida;
 
-    function crearCuenta() {
-        // Prueba temporal: después lo revisa tu API
-        if (correo === 'marie@correo.com') {
-            setError('Ya existe una cuenta con ese correo.');
-            return;
-        }
+    async function crearCuenta() {
+        setEnviando(true);
         setError('');
-        router.replace('/ubicacion');
+        try {
+            const respuesta = await registrarse(correo.trim(), contrasena);
+            await guardarToken(respuesta.token);
+            router.replace('/ubicacion');
+        } catch (e) {
+            setError(e instanceof Error ? e.message : 'Algo salió mal. Intentá de nuevo.');
+        } finally {
+            setEnviando(false);
+        }
     }
 
     return (
         <SafeAreaView style={styles.pantalla}>
             <Pressable style={styles.volver} onPress={() => router.back()}>
-                <Ionicons name="chevron-back" size={26} color={colores.negro} />
+                <Ionicons name="chevron-back" size={26} color={colores.negro}/>
             </Pressable>
-
             <View style={styles.formulario}>
                 <Text style={styles.titulo}>Creá tu cuenta</Text>
                 <Text style={styles.subtitulo}>La vas a usar para iniciar sesión con tu correo.</Text>
-
                 <Text style={styles.etiqueta}>Correo</Text>
                 <TextInput
                     style={styles.campo}
                     value={correo}
-                    onChangeText={(texto) => { setCorreo(texto); setError(''); }}
+                    onChangeText={(texto) => {
+                        setCorreo(texto);
+                        setError('');
+                    }}
                     placeholder="marie@correo.com"
                     placeholderTextColor={colores.grisTexto}
                     keyboardType="email-address"
@@ -59,18 +67,16 @@ export default function Registro() {
                     onCambio={setContrasena}
                     placeholder="Creá una contraseña"
                 />
-
                 <View style={styles.requisitos}>
                     {requisitos.map((requisito) => (
-                        <Requisito key={requisito.texto} texto={requisito.texto} cumple={requisito.cumple} />
+                        <Requisito key={requisito.texto} texto={requisito.texto} cumple={requisito.cumple}/>
                     ))}
                 </View>
-
                 {error !== '' && <Text style={styles.error}>{error}</Text>}
             </View>
-
             <View style={styles.pie}>
-                <Boton texto="Crear cuenta" variante="rojo" onPress={crearCuenta} deshabilitado={!listo} />
+                <Boton texto="Crear cuenta" variante="rojo" onPress={crearCuenta}
+                       deshabilitado={!listo} cargando={enviando}/>
                 <Pressable onPress={() => router.replace('/iniciar-sesion')}>
                     <Text style={styles.enlace}>¿Ya tenés cuenta? Iniciá sesión</Text>
                 </Pressable>

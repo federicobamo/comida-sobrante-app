@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
 
@@ -12,6 +12,7 @@ type BotonProps = {
     iconoDerecha?: NombreIcono;
     onPress?: () => void;
     deshabilitado?: boolean;
+    cargando?: boolean;
 };
 
 const fondos = {
@@ -27,13 +28,13 @@ const colorTexto = {
 };
 
 export function Boton({
-                          texto, variante, icono, iconoDerecha, onPress, deshabilitado = false,
+                          texto, variante, icono, iconoDerecha, onPress, deshabilitado = false, cargando = false,
                       }: BotonProps) {
     const color = colorTexto[variante];
     return (
         <Pressable
             onPress={onPress}
-            disabled={deshabilitado}
+            disabled={deshabilitado || cargando}
             style={[
                 styles.boton,
                 { backgroundColor: fondos[variante] },
@@ -41,9 +42,15 @@ export function Boton({
                 deshabilitado && styles.deshabilitado,
             ]}
         >
-            {icono && <Ionicons name={icono} size={20} color={color} />}
-            <Text style={[styles.texto, { color }]}>{texto}</Text>
-            {iconoDerecha && <Ionicons name={iconoDerecha} size={20} color={color} />}
+            {cargando ? (
+                <ActivityIndicator color={color} />
+            ) : (
+                <>
+                    {icono && <Ionicons name={icono} size={20} color={color} />}
+                    <Text style={[styles.texto, { color }]}>{texto}</Text>
+                    {iconoDerecha && <Ionicons name={iconoDerecha} size={20} color={color} />}
+                </>
+            )}
         </Pressable>
     );
 }
