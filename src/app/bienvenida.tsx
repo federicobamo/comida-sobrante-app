@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
+import { LogoFilo } from '../components/LogoFilo';
 import { diapositivas, type Diapositiva } from '../data/diapositivas';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
@@ -41,14 +42,14 @@ export default function Bienvenida() {
                 }}
                 renderItem={({ item, index }) => (
                     <View style={{ width }}>
-                        {/* 1. Cuadro rojo: aquí irá la animación */}
+                        {/* 1. Cuadro rojo con el logo */}
                         <View style={styles.cuadroRojo}>
                             {index !== ultima && (
                                 <Pressable style={styles.botonSaltar} onPress={saltar}>
                                     <Text style={styles.textoSaltar}>Saltar</Text>
                                 </Pressable>
                             )}
-                            <Text style={styles.marca}>[ANIMACIÓN LOGO]</Text>
+                            <LogoFilo tamano={64} />
                         </View>
 
                         {/* 2. Textos */}
@@ -124,12 +125,6 @@ const styles = StyleSheet.create({
     textoSaltar: {
         fontFamily: fuentes.textoSemi,
         fontSize: 13,
-        color: colores.blanco,
-    },
-    marca: {
-        fontFamily: fuentes.titulo,
-        fontSize: 22,
-        letterSpacing: -1.3, // −6 % de 22
         color: colores.blanco,
     },
 

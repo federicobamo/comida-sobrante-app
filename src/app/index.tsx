@@ -1,43 +1,59 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { obtenerYo } from '../api/auth';
 import { borrarToken, leerToken } from '../api/sesion';
+import { LogoFilo } from '../components/LogoFilo';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
+
+function esperar(ms: number) {
+  return new Promise((resolver) => setTimeout(resolver, ms));
+}
+
 async function haySesion(): Promise<boolean> {
   const token = await leerToken();
-  if (token === null) {
-    return false;
-  }
+  if (!token) return false;
+
   try {
     const usuario = await obtenerYo(token);
-    if (usuario === null) {
+    if (!usuario) {
       await borrarToken();
       return false;
     }
     return true;
   } catch {
     return true;
-// Sin conexión: lo dejamos entrar; Inicio ya muestra su propio error.
   }
 }
 
 export default function Index() {
+  const opacidad = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
-    async function decidir() {
-      if (await haySesion()) {
-        router.replace('/inicio');
-      } else {
-        router.replace('/bienvenida');
-      }
+    Animated.timing(opacidad, {
+      toValue: 1,
+      duration: 600,
+      useNativeDriver: true,
+    }).start();
+
+    async function arrancar() {
+      const [sesion] = await Promise.all([haySesion(), esperar(1500)]);
+      router.replace(sesion ? '/inicio' : '/bienvenida');
     }
-    const reloj = setTimeout(decidir, 1500);
-    return () => clearTimeout(reloj);
+    arrancar();
   }, []);
+
   return (
       <View style={styles.pantalla}>
-        <Text style={styles.marca}>[NOMBRE]</Text>
+        <StatusBar style="light" />
+
+        <Animated.View style={{ opacity: opacidad }}>
+          <LogoFilo tamano={96} />
+        </Animated.View>
+
+        <Text style={styles.lema}>RESCATÁ COMIDA · AHORRÁ HASTA 60%</Text>
       </View>
   );
 }
@@ -45,14 +61,16 @@ export default function Index() {
 const styles = StyleSheet.create({
   pantalla: {
     flex: 1,
-    backgroundColor: colores.blanco,
+    backgroundColor: colores.rojoMarca,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  marca: {
-    fontFamily: fuentes.titulo,
-    fontSize: 48,
-    letterSpacing: -2.9, // −6 %
-    color: colores.negro,
+  lema: {
+    position: 'absolute',
+    bottom: 48,
+    fontFamily: fuentes.textoBold,
+    fontSize: 11,
+    letterSpacing: 1,
+    color: colores.blanco,
   },
 });

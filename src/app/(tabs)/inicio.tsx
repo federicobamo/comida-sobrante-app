@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { obtenerPublicacionesHoy, type Publicacion } from '../api/publicaciones';
-import { Boton } from '../components/Boton';
-import { TarjetaBolsa } from '../components/TarjetaBolsa';
-import { colores } from '../theme/colores';
-import { fuentes } from '../theme/fuentes';
+import { obtenerPublicacionesHoy, type Publicacion } from '../../api/publicaciones';
+import { Boton } from '../../components/Boton';
+import { LogoFilo } from '../../components/LogoFilo';
+import { TarjetaBolsa } from '../../components/TarjetaBolsa';
+import { colores } from '../../theme/colores';
+import { fuentes } from '../../theme/fuentes';
 
 export default function Inicio() {
     const { latitud } = useLocalSearchParams<{ latitud?: string }>();
@@ -28,9 +29,11 @@ export default function Inicio() {
         }
     }
 
-    useEffect(() => {
-        cargar();
-    }, []);
+    useFocusEffect(
+        useCallback(() => {
+            cargar();
+        }, []),
+    );
 
     function dibujarContenido() {
         if (cargando) {
@@ -70,10 +73,13 @@ export default function Inicio() {
     }
 
     return (
-        <SafeAreaView style={styles.pantalla}>
-            <View style={styles.ubicacion}>
-                <Ionicons name="location-outline" size={16} color={colores.negro} />
-                <Text style={styles.textoUbicacion}>{latitud ? 'Tu ubicación' : 'Elegí tu zona'}</Text>
+        <SafeAreaView style={styles.pantalla} edges={['top']}>
+            <View style={styles.barraSuperior}>
+                <LogoFilo tamano={30} color={colores.rojoMarca} />
+                <View style={styles.ubicacion}>
+                    <Ionicons name="location-outline" size={16} color={colores.negro} />
+                    <Text style={styles.textoUbicacion}>{latitud ? 'Tu ubicación' : 'Elegí tu zona'}</Text>
+                </View>
             </View>
 
             <View style={styles.buscador}>
@@ -84,7 +90,9 @@ export default function Inicio() {
             <View style={styles.encabezado}>
                 <Text style={styles.seccion}>Cerca de vos</Text>
                 {!cargando && error === '' && (
-                    <Text style={styles.cantidad}>{publicaciones.length} bolsas hoy</Text>
+                    <Text style={styles.cantidad}>
+                        {publicaciones.length} {publicaciones.length === 1 ? 'bolsa' : 'bolsas'} hoy
+                    </Text>
                 )}
             </View>
 
@@ -99,16 +107,20 @@ const styles = StyleSheet.create({
         backgroundColor: colores.blanco,
         paddingHorizontal: 20,
     },
+    barraSuperior: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 8,
+    },
     ubicacion: {
         flexDirection: 'row',
         alignItems: 'center',
-        alignSelf: 'flex-start',
         gap: 6,
         backgroundColor: colores.grisClaro,
         borderRadius: 999,
         paddingHorizontal: 12,
         paddingVertical: 8,
-        marginTop: 8,
     },
     textoUbicacion: {
         fontFamily: fuentes.textoSemi,

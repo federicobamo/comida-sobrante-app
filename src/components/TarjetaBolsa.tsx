@@ -1,15 +1,22 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { type Publicacion } from '../api/publicaciones';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
-import { formatearColones, formatearHora } from '../utils/formato';
+import { formatearColones, formatearHora } from '../utils/formato'
+
 type TarjetaBolsaProps = {
     publicacion: Publicacion;
 };
 export function TarjetaBolsa({ publicacion }: TarjetaBolsaProps) {
     const quedan = publicacion.cantidad_disponible;
+
+    function abrirDetalle() {
+        router.push({pathname: '/bolsa/[id]', params: {id: String(publicacion.id)}});
+    }
+
     return (
-        <View style={styles.tarjeta}>
+        <Pressable style={styles.tarjeta} onPress={abrirDetalle}>
             <View style={styles.foto}>
                 <Text style={styles.textoFoto}>{publicacion.bolsa}</Text>
                 <Text style={styles.quedan}>{quedan === 1 ? 'Queda 1' : 'Quedan ' + quedan}</Text>
@@ -27,7 +34,7 @@ export function TarjetaBolsa({ publicacion }: TarjetaBolsaProps) {
                     <Text style={styles.original}>{formatearColones(publicacion.valor_original)}</Text>
                 </View>
             </View>
-        </View>
+        </Pressable>
     );
 }
 
