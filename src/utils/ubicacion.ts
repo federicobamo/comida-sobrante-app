@@ -28,3 +28,21 @@ export async function obtenerUbicacionActual(): Promise<Punto> {
     }
     return punto;
 }
+
+// Si la persona ya dio permiso antes, la ubicamos sin preguntar de nuevo.
+// Si no, devolvemos null y la app le muestra «Elegí tu zona».
+export async function ubicacionSiHayPermiso(): Promise<Punto | null> {
+    const permiso = await Location.getForegroundPermissionsAsync();
+    if (!permiso.granted) return null;
+    try {
+        return await obtenerUbicacionActual();
+    } catch {
+        return null;
+    }
+}
+
+export function formatearDistancia(km: number): string {
+    if (km < 0.1) return 'Aquí cerca';
+    if (km < 1) return 'A ' + Math.round(km * 1000) + ' m';
+    return 'A ' + km.toFixed(1).replace('.', ',') + ' km';
+}

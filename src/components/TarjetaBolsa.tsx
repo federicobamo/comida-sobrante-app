@@ -3,12 +3,16 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { type Publicacion } from '../api/publicaciones';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
-import { formatearColones, formatearHora } from '../utils/formato'
+import { formatearColones, formatearHora } from '../utils/formato';
+import { formatearDistancia } from '../utils/ubicacion';
+import { BotonFavorito } from './BotonFavorito';
 
 type TarjetaBolsaProps = {
     publicacion: Publicacion;
+    favorito?: boolean;
+    onCambioFavorito?: (favorito: boolean) => void;
 };
-export function TarjetaBolsa({ publicacion }: TarjetaBolsaProps) {
+export function TarjetaBolsa({ publicacion, favorito, onCambioFavorito }: TarjetaBolsaProps) {
     const quedan = publicacion.cantidad_disponible;
 
     function abrirDetalle() {
@@ -20,11 +24,25 @@ export function TarjetaBolsa({ publicacion }: TarjetaBolsaProps) {
             <View style={styles.foto}>
                 <Text style={styles.textoFoto}>{publicacion.bolsa}</Text>
                 <Text style={styles.quedan}>{quedan === 1 ? 'Queda 1' : 'Quedan ' + quedan}</Text>
+                <View style={styles.corazon}>
+                    {/* key: si el favorito cambia desde otra tarjeta, el botón arranca de nuevo con el valor nuevo */}
+                    <BotonFavorito
+                        key={String(favorito)}
+                        negocioId={publicacion.negocio_id}
+                        inicial={favorito}
+                        onCambio={onCambioFavorito}
+                    />
+                </View>
             </View>
             <View style={styles.info}>
                 <View style={styles.datos}>
                     <Text style={styles.negocio}>{publicacion.negocio}</Text>
-                    <Text style={styles.detalle} numberOfLines={1}>{publicacion.direccion}</Text>
+                    <Text style={styles.detalle} numberOfLines={1}>
+                        {publicacion.distancia_km !== null && (
+                            <Text style={styles.distancia}>{formatearDistancia(publicacion.distancia_km)} · </Text>
+                        )}
+                        {publicacion.direccion}
+                    </Text>
                     <Text style={styles.detalle}>
                         Retiro {formatearHora(publicacion.retiro_inicio)} – {formatearHora(publicacion.retiro_fin)}
                     </Text>
@@ -60,37 +78,47 @@ const styles = StyleSheet.create({
     },
 
     quedan: {
-            position: 'absolute',
-            top: 10,
-            right: 10,
-            backgroundColor: colores.blanco,
-            borderRadius: 999,
-            overflow: 'hidden',
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-            fontFamily: fuentes.textoSemi,
-            fontSize: 12,
-            color: colores.negro,
-        },
+        position: 'absolute',
+        top: 10,
+        right: 10,
+        backgroundColor: colores.blanco,
+        borderRadius: 999,
+        overflow: 'hidden',
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        fontFamily: fuentes.textoSemi,
+        fontSize: 12,
+        color: colores.negro,
+    },
+
+    corazon: {
+        position: 'absolute',
+        top: 8,
+        left: 8,
+    },
 
     info: {
-    flexDirection: 'row',
+        flexDirection: 'row',
         padding: 14,
         gap: 10,
     },
     datos: {
-    flex: 1,
+        flex: 1,
         gap: 2,
     },
     negocio: {
-    fontFamily: fuentes.textoSemi,
+        fontFamily: fuentes.textoSemi,
         fontSize: 15,
         color: colores.negro,
     },
     detalle: {
-    fontFamily: fuentes.texto,
+        fontFamily: fuentes.texto,
         fontSize: 13,
         color: colores.grisTexto,
+    },
+    distancia: {
+        fontFamily: fuentes.textoSemi,
+        color: colores.negro,
     },
     precios: {
         alignItems: 'flex-end',
