@@ -129,6 +129,12 @@ export default function MiNegocio() {
                         <Text style={styles.direccionNegocio} numberOfLines={1}>
                             {negocio.direccion}
                         </Text>
+                        <Text style={styles.calificacionNegocio}>
+                            {negocio.calificacion === null
+                                ? 'Sin calificaciones todavía'
+                                : '★ ' + negocio.calificacion.toFixed(1).replace('.', ',') + ' · ' +
+                                negocio.calificaciones + (negocio.calificaciones === 1 ? ' calificación' : ' calificaciones')}
+                        </Text>
                     </View>
                     <Ionicons name="create-outline" size={20} color={colores.negro} />
                 </Pressable>
@@ -341,6 +347,11 @@ const styles = StyleSheet.create({
         fontFamily: fuentes.texto,
         fontSize: 13,
         color: colores.grisTexto,
+    },
+    calificacionNegocio: {
+        fontFamily: fuentes.textoSemi,
+        fontSize: 13,
+        color: colores.negro,
     },
     agregar: {
         flexDirection: 'row',

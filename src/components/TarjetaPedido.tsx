@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { type ReservaMia } from '../api/reservas';
 import { colores } from '../theme/colores';
@@ -21,12 +22,18 @@ type TarjetaPedidoProps = {
 
 export function TarjetaPedido({ reserva, activa, onCancelar, cancelando }: TarjetaPedidoProps) {
     const dia = reserva.es_hoy ? 'Hoy' : formatearFecha(reserva.fecha);
+    const estado = reserva.vencida ? 'Vencida' : (ESTADOS[reserva.estado] ?? reserva.estado);
+    const faltaCalificar = reserva.estado === 'entregada' && !reserva.calificada;
+
+    function abrirDetalle() {
+        router.push({ pathname: '/pedido/[id]', params: { id: String(reserva.id) } });
+    }
 
     return (
-        <View style={[styles.tarjeta, activa && styles.tarjetaActiva]}>
+        <Pressable style={[styles.tarjeta, activa && styles.tarjetaActiva]} onPress={abrirDetalle}>
             <View style={styles.fila}>
                 <Text style={styles.negocio}>{reserva.negocio}</Text>
-                <Text style={styles.estado}>{ESTADOS[reserva.estado] ?? reserva.estado}</Text>
+                <Text style={styles.estado}>{estado}</Text>
             </View>
             <Text style={styles.detalle}>
                 {reserva.bolsa} · {formatearColones(reserva.precio_pagado)}
@@ -42,6 +49,8 @@ export function TarjetaPedido({ reserva, activa, onCancelar, cancelando }: Tarje
                 </View>
             )}
 
+            {faltaCalificar && <Text style={styles.calificar}>Calificá tu bolsa →</Text>}
+
             {reserva.se_puede_cancelar && (
                 <Pressable style={styles.cancelar} onPress={onCancelar} disabled={cancelando}>
                     {cancelando ? (
@@ -51,7 +60,7 @@ export function TarjetaPedido({ reserva, activa, onCancelar, cancelando }: Tarje
                     )}
                 </Pressable>
             )}
-        </View>
+        </Pressable>
     );
 }
 
@@ -106,6 +115,12 @@ const styles = StyleSheet.create({
         fontFamily: fuentes.titulo,
         fontSize: 24,
         color: colores.rojoMarca,
+    },
+    calificar: {
+        fontFamily: fuentes.textoSemi,
+        fontSize: 13,
+        color: colores.rojoMarca,
+        marginTop: 6,
     },
     cancelar: {
         alignSelf: 'flex-start',

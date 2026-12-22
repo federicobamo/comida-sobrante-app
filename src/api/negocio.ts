@@ -7,6 +7,8 @@ export type Negocio = {
     nombre: string;
     tipo: string;
     direccion: string;
+    calificacion: number | null;
+    calificaciones: number;
 };
 
 export type PedidoNegocio = {

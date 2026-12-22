@@ -1,4 +1,5 @@
 import { API_URL } from './config';
+import { pedirConToken } from './negocio';
 import { leerToken } from './sesion';
 
 export type Reserva = {
@@ -56,6 +57,8 @@ export type ReservaMia = {
     retiro_inicio: string;
     retiro_fin: string;
     se_puede_cancelar: boolean;
+    vencida: boolean;
+    calificada: boolean;
     bolsa: string;
     negocio: string;
     direccion: string;
@@ -111,4 +114,54 @@ export async function cancelarReserva(reservaId: number): Promise<void> {
             : 'No pudimos cancelar. Intentá de nuevo.';
         throw new Error(mensaje);
     }
+}
+
+export type MotivoReporte = 'no_entregada' | 'mal_estado' | 'incompleta' | 'otro';
+
+export type ReservaDetalle = {
+    id: number;
+    codigo_retiro: string;
+    estado: string;
+    precio_pagado: number;
+    valor_original: number;
+    bolsa: string;
+    descripcion: string | null;
+    fecha: string;
+    es_hoy: boolean;
+    retiro_inicio: string;
+    retiro_fin: string;
+    se_puede_cancelar: boolean;
+    vencida: boolean;
+    negocio: string;
+    direccion: string;
+    telefono: string | null;
+    estrellas: number | null;
+    comentario: string | null;
+    reporte_motivo: MotivoReporte | null;
+};
+
+// Las funciones nuevas usan pedirConToken (Día 20): token, errores y mensajes en un solo lugar
+export async function obtenerReserva(reservaId: number): Promise<ReservaDetalle> {
+    const respuesta = await pedirConToken('/reservas/' + reservaId);
+    return respuesta.json();
+}
+
+export async function calificarReserva(reservaId: number, estrellas: number, comentario: string): Promise<void> {
+    await pedirConToken('/reservas/' + reservaId + '/calificacion', {
+        method: 'POST',
+        body: JSON.stringify({ estrellas, comentario: comentario.trim() === '' ? null : comentario }),
+    });
+}
+
+export async function reportarReserva(reservaId: number, motivo: MotivoReporte, detalle: string): Promise<void> {
+    await pedirConToken('/reservas/' + reservaId + '/reporte', {
+        method: 'POST',
+        body: JSON.stringify({ motivo, detalle: detalle.trim() === '' ? null : detalle }),
+    });
+}
+
+export async function contarPedidosActivos(): Promise<number> {
+    const respuesta = await pedirConToken('/reservas/activas');
+    const datos: { cantidad: number } = await respuesta.json();
+    return datos.cantidad;
 }

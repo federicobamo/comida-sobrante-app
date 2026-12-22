@@ -10,7 +10,7 @@ import { fuentes } from '../../theme/fuentes';
 import { avisar, confirmar } from '../../utils/dialogos';
 
 function estaActiva(reserva: ReservaMia): boolean {
-    return reserva.es_hoy && (reserva.estado === 'pendiente_pago' || reserva.estado === 'pagada');
+    return reserva.es_hoy && !reserva.vencida && (reserva.estado === 'pendiente_pago' || reserva.estado === 'pagada');
 }
 
 export default function Pedidos() {

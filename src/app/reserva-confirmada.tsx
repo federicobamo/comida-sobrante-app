@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '../components/Boton';
+import { CuentaRegresiva } from '../components/cuentaRegresiva';
 import { colores } from '../theme/colores';
 import { fuentes } from '../theme/fuentes';
 import { formatearColones, formatearHora } from '../utils/formato';
@@ -28,6 +29,7 @@ export default function ReservaConfirmada() {
                 <Text style={styles.horario}>
                     Retiro hoy {formatearHora(retiroInicio)} – {formatearHora(retiroFin)}
                 </Text>
+                <CuentaRegresiva retiroInicio={retiroInicio} retiroFin={retiroFin} />
 
                 <View style={styles.codigo}>
                     <View>
@@ -49,7 +51,10 @@ export default function ReservaConfirmada() {
                 <Text style={styles.nota}>Pagás en el local al retirar.</Text>
             </View>
 
-            <Boton texto="Volver al inicio" variante="negro" onPress={() => router.dismissTo('/inicio')} />
+            <View style={styles.botones}>
+                <Boton texto="Ver mis pedidos" variante="rojo" onPress={() => router.dismissTo('/pedidos')} />
+                <Boton texto="Volver al inicio" variante="gris" onPress={() => router.dismissTo('/inicio')} />
+            </View>
         </SafeAreaView>
     );
 }
@@ -131,6 +136,9 @@ const styles = StyleSheet.create({
         fontFamily: fuentes.texto,
         fontSize: 14,
         color: colores.negro,
+    },
+    botones: {
+        gap: 10,
     },
     nota: {
         fontFamily: fuentes.texto,
