@@ -74,30 +74,69 @@ export default function MiNegocio() {
     const pendientes = pedidos.filter((p) => p.estado !== 'entregada').length;
 
     const validador = (
-        <View style={styles.validador}>
-            <Text style={styles.etiqueta}>CÓDIGO DEL CLIENTE</Text>
-            <View style={styles.filaCodigo}>
-                <Text style={styles.numeral}>#</Text>
-                <TextInput
-                    style={styles.campo}
-                    value={codigo}
-                    onChangeText={(texto) => setCodigo(texto.toUpperCase())}
-                    placeholder="A7K2"
-                    placeholderTextColor={colores.grisLinea}
-                    autoCapitalize="characters"
-                    autoCorrect={false}
-                    maxLength={5}
-                    returnKeyType="done"
-                    onSubmitEditing={entregar}
-                />
+        <View style={styles.encabezadoLista}>
+            <Boton
+                texto="Nueva oferta de hoy"
+                variante="rojo"
+                icono="add-circle-outline"
+                onPress={() => router.push('/nueva-oferta')}
+            />
+            <Boton
+                texto="Mis bolsas"
+                variante="gris"
+                icono="albums-outline"
+                onPress={() => router.push('/publicar')}
+            />
+            <View style={styles.validador}>
+                <Text style={styles.etiqueta}>CÓDIGO DEL CLIENTE</Text>
+                <View style={styles.filaCodigo}>
+                    <Text style={styles.numeral}>#</Text>
+                    <TextInput
+                        style={styles.campo}
+                        value={codigo}
+                        onChangeText={(texto) => setCodigo(texto.toUpperCase())}
+                        placeholder="A7K2"
+                        placeholderTextColor={colores.grisLinea}
+                        autoCapitalize="characters"
+                        autoCorrect={false}
+                        maxLength={5}
+                        returnKeyType="done"
+                        onSubmitEditing={entregar}
+                    />
+                </View>
+                <Boton texto="Entregar" variante="rojo" icono="checkmark" onPress={entregar} cargando={entregando} />
+                {mensaje !== null && (
+                    <Text style={[styles.mensaje, mensaje.tipo === 'ok' ? styles.mensajeOk : styles.mensajeError]}>
+                        {mensaje.texto}
+                    </Text>
+                )}
             </View>
-            <Boton texto="Entregar" variante="rojo" icono="checkmark" onPress={entregar} cargando={entregando} />
-            {mensaje !== null && (
-                <Text style={[styles.mensaje, mensaje.tipo === 'ok' ? styles.mensajeOk : styles.mensajeError]}>
-                    {mensaje.texto}
-                </Text>
-            )}
             <Text style={styles.seccion}>Pedidos de hoy · {pendientes} por entregar</Text>
+        </View>
+    );
+
+    const tusNegocios = (
+        <View style={styles.tusNegocios}>
+            <Text style={styles.seccion}>Tus negocios</Text>
+            {negocios.map((negocio) => (
+                <Pressable
+                    key={negocio.id}
+                    style={styles.filaNegocio}
+                    onPress={() => router.push({ pathname: '/registrar-negocio', params: { id: negocio.id } })}
+                >
+                    <View style={styles.datosNegocio}>
+                        <Text style={styles.nombreNegocio}>{negocio.nombre}</Text>
+                        <Text style={styles.direccionNegocio} numberOfLines={1}>
+                            {negocio.direccion}
+                        </Text>
+                    </View>
+                    <Ionicons name="create-outline" size={20} color={colores.negro} />
+                </Pressable>
+            ))}
+            <Pressable style={styles.agregar} onPress={() => router.push('/registrar-negocio')}>
+                <Ionicons name="add" size={20} color={colores.rojoMarca} />
+                <Text style={styles.textoAgregar}>Agregar otro negocio</Text>
+            </Pressable>
         </View>
     );
 
@@ -129,6 +168,7 @@ export default function MiNegocio() {
                 data={pedidos}
                 keyExtractor={(item) => String(item.id)}
                 ListHeaderComponent={validador}
+                ListFooterComponent={tusNegocios}
                 ListEmptyComponent={<Text style={styles.textoEstado}>Hoy todavía nadie reservó.</Text>}
                 renderItem={({ item }) => (
                     <View style={[styles.pedido, item.estado === 'entregada' && styles.pedidoEntregado]}>
@@ -163,6 +203,12 @@ export default function MiNegocio() {
                         </Text>
                     )}
                 </View>
+                {negocios.length > 0 && (
+                    <Pressable style={styles.numeros} onPress={() => router.push('/resumen')}>
+                        <Ionicons name="stats-chart" size={16} color={colores.negro} />
+                        <Text style={styles.textoNumeros}>Números</Text>
+                    </Pressable>
+                )}
             </View>
 
             {dibujarContenido()}
@@ -187,6 +233,20 @@ const styles = StyleSheet.create({
         height: 44,
         justifyContent: 'center',
     },
+    numeros: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: colores.grisClaro,
+        borderRadius: 999,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+    },
+    textoNumeros: {
+        fontFamily: fuentes.textoSemi,
+        fontSize: 13,
+        color: colores.negro,
+    },
     titulos: {
         flex: 1,
     },
@@ -201,12 +261,15 @@ const styles = StyleSheet.create({
         fontSize: 13,
         color: colores.grisTexto,
     },
+    encabezadoLista: {
+        gap: 12,
+        marginBottom: 8,
+    },
     validador: {
         backgroundColor: colores.grisClaro,
         borderRadius: 20,
         padding: 16,
         gap: 12,
-        marginBottom: 8,
     },
     etiqueta: {
         fontFamily: fuentes.textoSemi,
@@ -251,6 +314,44 @@ const styles = StyleSheet.create({
         color: colores.grisTexto,
         textTransform: 'uppercase',
         marginTop: 12,
+    },
+    tusNegocios: {
+        gap: 10,
+        marginTop: 28,
+    },
+    filaNegocio: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        borderWidth: 1,
+        borderColor: colores.grisLinea,
+        borderRadius: 16,
+        padding: 14,
+    },
+    datosNegocio: {
+        flex: 1,
+        gap: 2,
+    },
+    nombreNegocio: {
+        fontFamily: fuentes.textoSemi,
+        fontSize: 15,
+        color: colores.negro,
+    },
+    direccionNegocio: {
+        fontFamily: fuentes.texto,
+        fontSize: 13,
+        color: colores.grisTexto,
+    },
+    agregar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        paddingVertical: 10,
+    },
+    textoAgregar: {
+        fontFamily: fuentes.textoSemi,
+        fontSize: 15,
+        color: colores.rojoMarca,
     },
     lista: {
         gap: 10,
